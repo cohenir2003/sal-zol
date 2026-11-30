@@ -493,7 +493,8 @@ app.addEventListener('click',e=>{
     const [m,c]=await Promise.all([fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json()),fetch('data/catalog.json',{cache:'no-cache'}).then(r=>r.json())]);
     META=m;CAT=c;META.categories.forEach(x=>{CATS[x.key]=x;CATMEM[x.key]=[]});
     for(const k in CAT){const k2=CAT[k][5];if(k2&&CATMEM[k2])CATMEM[k2].push(k)}
-    S.lists.forEach(l=>{l.items=l.items.filter(i=>i.kind==='c'?CATS[i.ref]:CAT[i.ref])});
+    const al=META.aliases||{};S.history=S.history.map(h=>h.kind==='c'&&!CATS[h.ref]&&al[h.ref]?Object.assign(h,{ref:al[h.ref]}):h);
+    S.lists.forEach(l=>{l.items.forEach(i=>{if(i.kind==='c'&&!CATS[i.ref]&&al[i.ref])i.ref=al[i.ref]});l.items=l.items.filter(i=>i.kind==='c'?CATS[i.ref]:CAT[i.ref])});
     render();
     if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   }catch(e){app.innerHTML='<div class="empty"><strong>לא הצלחתי לטעון את המחירים</strong>בדוק חיבור לאינטרנט ונסה שוב.</div>'}
